@@ -1,0 +1,30 @@
+# Local credentials and inventory overrides
+.ssh/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_ed25519*
+id_rsa*
+github_vi_xo*
+ansible_fleet*
+devops_lab*
+.vault_pass*
+.vault-password*
+vault_password*
+*.local.yml
+# Runtime and recovery data
+*.retry
+*.log
+*.bak
+*.swp
+*~
+backups/
+.ansible/
+.venv/
+__pycache__/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
