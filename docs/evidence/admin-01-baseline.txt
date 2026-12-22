@@ -1,0 +1,44 @@
+admin-01 baseline | 2026-12-22T18:27:19Z
+PASS  Ubuntu 24.04
+PASS  hostname admin-01
+PASS  ens34 management
+PASS  ens33 NAT
+PASS  single default route via NAT
+PASS  root on ubuntu-vg/ubuntu-lv
+PASS  LVM reserve >= 4 GiB (observed 4144.00 MiB)
+PASS  / mounted
+PASS  / used 32%
+PASS  /boot mounted
+PASS  /boot used 6%
+PASS  SSH syntax
+PASS  SSH permitrootlogin no
+PASS  SSH passwordauthentication no
+PASS  SSH pubkeyauthentication yes
+PASS  SSH kbdinteractiveauthentication no
+PASS  SSH x11forwarding no
+PASS  SSH permitemptypasswords no
+PASS  SSH maxauthtries 3
+PASS  UFW active
+PASS  UFW defaults
+PASS  UFW logging low
+PASS  UFW management SSH
+PASS  UFW exactly one allow rule
+PASS  chrony.service enabled
+PASS  chrony.service active
+PASS  apt-daily.timer enabled
+PASS  apt-daily.timer active
+PASS  apt-daily-upgrade.timer enabled
+PASS  apt-daily-upgrade.timer active
+PASS  Chrony selected NTP server
+PASS  Chrony synchronized
+PASS  APT daily Update-Package-Lists
+PASS  APT daily Unattended-Upgrade
+PASS  APT Automatic-Reboot disabled
+PASS  APT Remove-Unused-Dependencies disabled
+PASS  APT Remove-New-Unused-Dependencies disabled
+PASS  APT Remove-Unused-Kernel-Packages disabled
+PASS  unattended-upgrades installed
+PASS  security origin
+PASS  no failed systemd units
+PASS  No reboot requested
+TOTAL PASS=42 WARN=0 FAIL=0
