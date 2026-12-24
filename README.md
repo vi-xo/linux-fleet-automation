@@ -2,20 +2,38 @@
 
 [Русская версия](README_RU.md) · [Verification log / Журнал проверок](docs/verification.md)
 
-Can an operator still reach the controller after a reboot while SSH stays blocked on its NAT interface? On **admin-01**, a key-based login from Windows succeeded over VMnet2. The same client reached the NAT address by ping, but UFW blocked TCP port 22.
+## Lab
 
-The first milestone covers one Ubuntu Server 24.04 LTS controller on VMware Workstation. The controller is configured manually. Ansible roles and the three target nodes are planned.
+Four VMware Workstation guests share a total allocation of 8 vCPUs and 9 GiB of RAM. Manual OS installation and initial connectivity checks are complete. Web services, the worker job and Ansible roles are planned.
 
-## Network
+| Host | Role | OS | VMnet2 | VMnet3 | RAM |
+|---|---|---|---|---|---|
+| admin-01 | Controller | Ubuntu 24.04.5 LTS | 10.10.10.10 | — | 2 GiB |
+| web-a | Web server | Ubuntu 24.04.5 LTS | 10.10.10.21 | 10.10.20.21 | 2 GiB |
+| web-b | Web server | AlmaLinux 9.9 | 10.10.10.22 | 10.10.20.22 | 2 GiB |
+| worker-a | Background jobs | Ubuntu 24.04.5 LTS | 10.10.10.31 | 10.10.20.31 | 3 GiB |
+
+![Four VMware guests](docs/screenshots/13-vmware-infrastructure.png)
+
+## Networks
 
 ```mermaid
 flowchart TD
-    W["Windows · 10.10.10.1"] -->|SSH| M["VMnet2 · Management"]
-    M --> A["admin-01 · ens34 · 10.10.10.10"]
-    A -->|ens33 · DHCP| N["VMnet8 · NAT"]
-    N -->|APT and NTP| I["Internet"]
-    W -->|TCP 22 via VMnet8| F["UFW on ens33 · blocked"]
+    W["Windows · 10.10.10.1"] --- M["VMnet2 · 10.10.10.0/24"]
+    M --- C["admin-01"]
+    M --- A["web-a"]
+    M --- B["web-b"]
+    M --- D["worker-a"]
+    A --- P["VMnet3 · 10.10.20.0/24"]
+    B --- P
+    D --- P
 ```
+
+All four guests also use VMnet8 (NAT, DHCP) with 192.168.80.2 as their only default gateway. VMnet2 carries management traffic. Only the three targets connect to VMnet3. Lines show network membership.
+
+[OS comparison and connectivity checks (RU)](docs/fleet-matrix.md)
+
+After reboot, admin-01 accepted SSH keys over VMnet2. Its NAT address answered ping while UFW blocked TCP port 22.
 
 [VMware networks](docs/screenshots/07-vmware-networks.png) · [Routes](docs/screenshots/02-admin-network.png) · [Firewall](docs/screenshots/04-ufw-firewall.png)
 
