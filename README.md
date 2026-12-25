@@ -39,6 +39,57 @@ After reboot, admin-01 accepted SSH keys over VMnet2. Its NAT address answered p
 
 ![Windows TCP checks for SSH on management and NAT](docs/screenshots/06-network-isolation.png)
 
+## Worker storage
+
+Two additional virtual disks provide dedicated storage for worker-a.
+The logical volume was extended from 4 GiB to 10 GiB.
+The ext4 filesystem was expanded online.
+
+```mermaid
+flowchart TD
+    A["Disk 1 · 6 GiB"] --> VG["vg_data · 11.99 GiB"]
+    B["Disk 2 · 6 GiB"] --> VG
+    VG --> LV["lv_app · 10 GiB"]
+    VG --> R["Free extents · 1.99 GiB"]
+    LV --> FS["ext4 · app_data"]
+    FS --> M["/srv/app-data"]
+```
+
+| Verification | Result |
+|---|---|
+| Physical volumes | 2 × 6 GiB |
+| Logical volume | 4 → 10 GiB |
+| Persistent mount | UUID in /etc/fstab |
+| Mount options | nodev, nosuid |
+| Test dataset | 1,005 files |
+| SHA256 after expansion | Matched |
+| Mount after reboot | Verified |
+| Test restore | 1,005 files restored |
+
+[Storage architecture (RU)](docs/storage.md) ·
+[Backup and restore (RU)](docs/backup-restore.md) ·
+[Final verification](docs/screenshots/25-storage-final-verification.png)
+
+### Incident investigation
+
+During storage expansion, a device name referred to an existing
+physical volume. LVM rejected the initialization attempt.
+
+The original PV was identified using its UUID.
+The second disk was verified before continuing the expansion.
+The test dataset remained intact.
+
+[Root cause analysis and preventive measures (RU)](docs/incidents/01-lvm-device-renaming.md)
+
+## Controller maintenance
+
+Seven packages were updated on admin-01, including libc6.
+After the required reboot, SSH and Chrony were active
+and no failed services were reported.
+
+[Package maintenance procedure (RU)](docs/package-management.md) ·
+[Post-reboot verification](docs/screenshots/27-admin-post-update.png)
+
 ## Run the local checks
 
 On the configured controller, review the [Bash script](scripts/checks/verify-baseline.sh) before running it as root. From the repository root, run
@@ -60,4 +111,4 @@ The [recorded run](docs/evidence/admin-01-baseline.txt) passed all 42 checks. Ex
 
 ## Recovery and scope
 
-The check script makes no configuration changes. For firewall changes, keep the VMware console available and test a second SSH connection before closing the first. If locked out, restore the management rule from the console and repeat both network tests. See the [recovery procedure](docs/verification.md#recovery). No snapshot restore or independent backup recovery is claimed.
+The check script makes no configuration changes. For firewall changes, keep the VMware console available and test a second SSH connection before closing the first. If locked out, restore the management rule from the console and repeat both network tests. See the [recovery procedure](docs/verification.md#recovery). Test data was restored to a separate directory and compared with the original files. Recovery from the Windows-host copy, snapshot recovery and full system recovery remain unverified.
